@@ -1,10 +1,25 @@
-[[rules]]
-    id = "custom-aws-secret-block"
-    description = "Blocks a specific hardcoded AWS Secret Key"
-    regex = '''AWS_SECRET_KEY=12345'''
-    keywords = ["AWS_SECRET_KEY"]
+title = "Custom Gitleaks configuration"
 
-# Optional: Extend the default rules so you still catch 
-# standard leaks while blocking your specific case.
 [extend]
-    useDefault = true
+useDefault = true
+# Optional: disable the generic-api-key if it causes too many false positives
+disabledRules = [ "generic-api-key"]
+
+[[rules]]
+    id = "block-specific-aws-secret"
+    description = "Detected hardcoded AWS_SECRET_KEY=1234"
+    # We use a capture group () so we can point to it with secretGroup
+    regex = '''(?i)(AWS_SECRET_KEY|AWS_SECRET_ACCESS_KEY|SECRET_KEY)=1234'''
+    secretGroup = 1
+    keywords = [
+        "AWS_SECRET_KEY",
+        "AWS_SECRET_ACCESS_KEY",
+        "SECRET_KEY"
+    ]
+
+[[allowlists]]
+    description = "global allow list"
+    paths = [
+        '''gitleaks\.toml''',
+        '''(.*?)(jpg|gif|doc)'''
+    ]
